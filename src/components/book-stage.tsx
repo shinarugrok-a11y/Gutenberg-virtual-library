@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type TransitionEvent } from "react";
 import { ChevronLeft, ChevronRight, Download, PenLine } from "lucide-react";
 import type { Card } from "@/lib/shelf";
-import { INKS, downloadText, notesToMarkdown, type Tool } from "@/lib/notes";
+import { INKS, displayInk, downloadText, notesToMarkdown, type Tool } from "@/lib/notes";
 import { useDesk } from "@/lib/desk-store";
 import { blockHeight, packLeaves, stableBox, type Block, type Leaf } from "@/lib/text";
 import { BlockView, Flow } from "@/components/typeset";
@@ -109,6 +109,7 @@ export function BookStage({
   motion,
   status,
   error,
+  dark,
 }: {
   card: Card;
   blocks: Block[];
@@ -121,6 +122,7 @@ export function BookStage({
   motion: boolean;
   status: "loading" | "ready" | "error" | "idle";
   error: string | null;
+  dark: boolean;
 }) {
   const tool = useDesk((s) => s.tool);
   const inkId = useDesk((s) => s.inkId);
@@ -360,6 +362,7 @@ export function BookStage({
         size={brush}
         strokes={pageStrokes}
         onChange={(next) => setStrokes(card.id, index, next)}
+        dark={dark}
       />
     );
   }
@@ -509,7 +512,7 @@ export function BookStage({
                   aria-pressed={inkId === item.id}
                   onClick={() => setInkId(item.id)}
                 >
-                  <i style={{ background: item.color }} aria-hidden />
+                  <i style={{ background: displayInk(item.color, dark) }} aria-hidden />
                   {item.label}
                 </button>
               ))}

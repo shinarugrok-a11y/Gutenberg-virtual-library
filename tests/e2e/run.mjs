@@ -53,6 +53,17 @@ for (const s of SIZES) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(base, { waitUntil: "networkidle", timeout: 90000 });
   await page.getByRole("button", { name: BOOK }).first().waitFor({ timeout: 60000 });
+  // The borrowed list is live. Pin the shelf shot to one catalog number so a
+  // later CI run still matches the committed baseline.
+  const search = page.getByRole("textbox", { name: "Search the catalog" });
+  const fields = await search.count();
+  for (let i = 0; i < fields; i++) {
+    if (await search.nth(i).isVisible()) {
+      await search.nth(i).fill("1342");
+      break;
+    }
+  }
+  await page.getByText("1 books").first().waitFor({ timeout: 60000 });
   await freeze(page);
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/${s.name}-shelf.png` });
