@@ -47,14 +47,23 @@ export function Desk() {
   const stopAir = useCallback(() => setOnAir(false), []);
 
   useEffect(() => {
-    const stored = localStorage.getItem("nightdesk.theme");
-    if (stored === "dark" || stored === "light") setTheme(stored);
+    try {
+      const stored = localStorage.getItem("nightdesk.theme");
+      if (stored === "dark" || stored === "light") setTheme(stored);
+    } catch {
+      // Storage can throw when it is blocked. The in-memory theme still applies.
+    }
     setThemeReady(true);
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    if (themeReady) localStorage.setItem("nightdesk.theme", theme);
+    if (!themeReady) return;
+    try {
+      localStorage.setItem("nightdesk.theme", theme);
+    } catch {
+      // A full desk keeps the chosen theme for this visit and does not take down the page.
+    }
   }, [theme, themeReady]);
 
   useEffect(() => {
@@ -248,6 +257,7 @@ export function Desk() {
               motion={motionOn}
               status={status}
               error={bookError}
+              dark={theme === "dark"}
             />
           ) : (
             <div className="panel wall-stage only-wide">

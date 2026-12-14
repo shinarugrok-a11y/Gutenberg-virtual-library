@@ -37,6 +37,20 @@ export type BookNotes = {
   qa: QaTurn[];
 };
 
+/** Paint colour for a stored ink. Dark paper lifts a dark hex so saved strokes stay visible; the stored value is unchanged. */
+export function displayInk(color: string, dark: boolean): string {
+  if (!dark) return color;
+  const match = /^#([\da-f]{6})$/i.exec(color.trim());
+  if (!match) return color;
+  const hex = match[1]!;
+  const channels = [hex.slice(0, 2), hex.slice(2, 4), hex.slice(4, 6)].map((part) => parseInt(part, 16));
+  const [r, g, b] = channels as [number, number, number];
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (luminance >= 0.55) return color;
+  const lift = (channel: number) => Math.round(channel + (244 - channel) * 0.82);
+  return `#${channels.map((channel) => lift(channel).toString(16).padStart(2, "0")).join("")}`;
+}
+
 export const INKS: { id: string; label: string; color: string }[] = [
   { id: "gall", label: "Iron gall", color: "#1c140e" },
   { id: "lamp", label: "Lampblack", color: "#14120f" },

@@ -979,7 +979,31 @@ html[data-theme="dark"] .desk[data-atmosphere="vintage"] {
   --p-lcd: #07140c;
   --p-lcd-fg: #3dff7a;
 }
-.player[data-lcd="amber"] { --p-lcd-fg: var(--color-fg); }
+.player[data-skin="amber"][data-lcd="amber"] { --p-lcd-fg: var(--color-fg); }
+
+.player[data-skin="classic"],
+.player[data-skin="paper"],
+.player[data-skin="nocturne"],
+.player[data-skin="phosphor"] {
+  background: var(--p-face);
+  color: var(--p-text);
+  border-color: var(--p-edge);
+}
+
+.player[data-skin="classic"] button.transport,
+.player[data-skin="paper"] button.transport,
+.player[data-skin="nocturne"] button.transport,
+.player[data-skin="phosphor"] button.transport {
+  background: var(--p-face-2);
+  color: var(--p-text);
+}
+
+.player[data-skin="classic"][data-lcd="amber"],
+.player[data-skin="paper"][data-lcd="amber"],
+.player[data-skin="nocturne"][data-lcd="amber"],
+.player[data-skin="phosphor"][data-lcd="amber"] {
+  --p-lcd-fg: #e8a23a;
+}
 .player[data-lcd="green"] { --p-lcd-fg: #3dff7a; }
 .player[data-lcd="ice"] { --p-lcd-fg: #9aefff; }
 .player[data-lcd="paper"] { --p-lcd-fg: #f4ecd8; }

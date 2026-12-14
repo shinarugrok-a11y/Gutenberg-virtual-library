@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { flushDeskSave } from "@/lib/desk-store";
-import { eraseNear, type Stroke, type Tool } from "@/lib/notes";
+import { displayInk, eraseNear, type Stroke, type Tool } from "@/lib/notes";
 
 type Live = (Omit<Stroke, "tool"> & { tool: Tool }) | null;
 // Shared across page instances, including a page turn immediately after pen use.
 let penActive = false;
 let penUsedAt = 0;
 
-function paint(ctx: CanvasRenderingContext2D, strokes: Stroke[], width: number, height: number) {
+function paint(ctx: CanvasRenderingContext2D, strokes: Stroke[], width: number, height: number, dark: boolean) {
   ctx.clearRect(0, 0, width, height);
   for (const stroke of strokes) {
     if (stroke.points.length < 2) continue;
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = stroke.color;
+    ctx.strokeStyle = displayInk(stroke.color, dark);
     if (stroke.tool === "pencil") {
       ctx.globalAlpha = 0.55;
       ctx.lineWidth = stroke.size;
@@ -58,6 +58,7 @@ export function InkLayer({
   strokes,
   onChange,
   onTurn,
+  dark,
 }: {
   active: boolean;
   tool: Tool;
@@ -66,6 +67,7 @@ export function InkLayer({
   strokes: Stroke[];
   onChange: (strokes: Stroke[]) => void;
   onTurn: (dir: 1 | -1) => void;
+  dark: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -139,13 +141,13 @@ export function InkLayer({
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paint(ctx, live && live.tool !== "eraser" ? [...strokes, live as Stroke] : strokes, rect.width, rect.height);
+      paint(ctx, live && live.tool !== "eraser" ? [...strokes, live as Stroke] : strokes, rect.width, rect.height, dark);
     };
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(wrap);
     return () => observer.disconnect();
-  }, [strokes, live]);
+  }, [strokes, live, dark]);
 
   function pointOf(event: PointerEvent<HTMLCanvasElement>): { x: number; y: number } {
     const wrap = wrapRef.current!;
