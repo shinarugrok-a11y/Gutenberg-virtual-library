@@ -28,16 +28,8 @@ jobs:
           for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8081/ && break; sleep 2; done
           node tests/e2e/run.mjs http://127.0.0.1:8081/ shots/head
           kill %1 || true
-      - name: Screenshots of baseline tag
-        run: |
-          git worktree add /tmp/base v0-live-baseline-2026-11-02
-          cp -r node_modules /tmp/base/ && mkdir -p /tmp/base/tests && cp -r tests/e2e /tmp/base/tests/
-          cd /tmp/base && npm run build
-          npx vite preview --host 127.0.0.1 --port 8082 --strictPort > /tmp/base.log 2>&1 &
-          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8082/ && break; sleep 2; done
-          node tests/e2e/run.mjs http://127.0.0.1:8082/ $GITHUB_WORKSPACE/shots/base || true
-      - name: Visual diff vs baseline
-        run: node tests/e2e/diff.mjs shots/base shots/head 0.02
+      - name: Visual diff vs committed baseline
+        run: node tests/e2e/diff.mjs tests/e2e/baselines shots/head 0.02
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screenshots, path: shots/ }

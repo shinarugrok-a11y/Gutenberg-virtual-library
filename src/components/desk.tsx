@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { BookOpen, Headphones, Library, Radio, ScrollText } from "lucide-react";
+import { BookOpen, Headphones, Library, Moon, Radio, ScrollText, Sun } from "lucide-react";
 import { fetchBookText, searchShelf, spinDial } from "@/lib/catalog.functions";
 import { flushDesk, useDesk } from "@/lib/desk-store";
 import { frequency, type Card, type Order } from "@/lib/shelf";
@@ -36,6 +36,8 @@ export function Desk() {
   const [askOpen, setAskOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [spinError, setSpinError] = useState<string | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [themeReady, setThemeReady] = useState(false);
   const motionOn = useDesk((s) => s.motion !== false);
   const setMotion = useDesk((s) => s.setMotion);
   const atmosphere = useDesk((s) => s.atmosphere);
@@ -43,6 +45,17 @@ export function Desk() {
   const lastBook = useDesk((s) => s.lastBook);
   const storageWarning = useDesk((s) => s.storageWarning);
   const stopAir = useCallback(() => setOnAir(false), []);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("nightdesk.theme");
+    if (stored === "dark" || stored === "light") setTheme(stored);
+    setThemeReady(true);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    if (themeReady) localStorage.setItem("nightdesk.theme", theme);
+  }, [theme, themeReady]);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -107,7 +120,7 @@ export function Desk() {
   const pickingBand = order === "genre" && !genre;
 
   return (
-    <div className="desk" data-motion={motionOn ? "on" : "off"} data-atmosphere={atmosphere} data-on-air={onAir ? "true" : "false"}>
+    <div className="desk" data-theme={theme} data-motion={motionOn ? "on" : "off"} data-atmosphere={atmosphere} data-on-air={onAir ? "true" : "false"}>
       <header className="fascia">
         <div>
           <p className="eyebrow">Station K-GUT</p>
@@ -149,6 +162,15 @@ export function Desk() {
           </button>
           <button type="button" className={`desk-btn${motionOn ? " is-on" : ""}`} aria-pressed={motionOn} onClick={() => setMotion(!motionOn)}>
             {motionOn ? "Animation on" : "Animation off"}
+          </button>
+          <button
+            type="button"
+            className="desk-btn"
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          >
+            {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+            {theme === "dark" ? "Light" : "Dark"}
           </button>
           <label className="atmosphere">
             Atmosphere
